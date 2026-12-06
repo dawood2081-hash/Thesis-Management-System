@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThesisVault - Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="brand-title">ThesisVault</span>
+    </div>
+    <span style="font-size: 0.78rem; color: #cbd5e1;">Administration</span>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ThesisVault</div>
+          <div class="brand-subtitle">IUB CS Department</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Administration</div>
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-panel="dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-panel="publish">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          Publish Queue
+        </button>
+        <button type="button" class="nav-item" data-panel="users">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Manage Users
+        </button>
+        <button type="button" class="nav-item" data-panel="alltheses">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+          </svg>
+          All Theses
+        </button>
+        <button type="button" class="nav-item" data-panel="reports">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          Reports
+        </button>
+      </nav>
+
+      <div class="nav-group-label">Repository</div>
+      <nav class="nav-list">
+        <a class="nav-item" href="dashboard_public.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Public Repository
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <div id="user-avatar" class="user-avatar">AD</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">Loading...</div>
+            <div id="user-role" class="user-role-text">Admin - IUB CS</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="panel-dashboard" class="panel active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Admin Control Panel</h1>
+            <p class="page-subtitle">The Islamia University of Bahawalpur &middot; Department of Computer Science</p>
+          </div>
+        </div>
+
+        <div id="admin-notify" class="alert alert-info">Loading system overview...</div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Theses</div>
+            <div id="adm-total" class="stat-value">0</div>
+            <div class="stat-hint">All submissions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Published</div>
+            <div id="adm-published" class="stat-value stat-value-success">0</div>
+            <div class="stat-hint">Publicly available</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Ready to Publish</div>
+            <div id="adm-ready" class="stat-value stat-value-primary">0</div>
+            <div class="stat-hint">Supervisor approved</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Registered Users</div>
+            <div id="adm-users" class="stat-value">0</div>
+            <div class="stat-hint">Across all roles</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Theses by Status</div>
+            <div class="chart-wrap"><canvas id="adm-status-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Users by Role</div>
+            <div class="chart-wrap"><canvas id="adm-role-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Approved Theses Ready to Publish</h2>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thesis Title</th>
+                  <th>Student</th>
+                  <th>Program</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ready-tbody">
+                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-publish" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Publish Queue</h1>
+            <p class="page-subtitle">Publish approved theses to the department public repository</p>
+          </div>
+          <button type="button" id="publish-all-btn" class="btn btn-primary">Publish All Approved</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thesis Title</th>
+                  <th>Student</th>
+                  <th>Year</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="publish-tbody">
+                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-users" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Manage Users</h1>
+            <p class="page-subtitle">View registered accounts and onboard faculty or evaluators</p>
+          </div>
+          <button type="button" id="toggle-add-user-btn" class="btn btn-primary">Add User</button>
+        </div>
+
+        <div id="add-user-card" class="card hidden" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h2 class="card-title">Create New Account</h2>
+            <button type="button" id="close-add-user-btn" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+
+          <div id="add-user-alert" class="alert hidden"></div>
+
+          <form id="add-user-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="new-user-name">Full Name *</label>
+                <input class="form-control" id="new-user-name" type="text" placeholder="Dr. Ahmad Raza" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-user-email">Email Address *</label>
+                <input class="form-control" id="new-user-email" type="email" placeholder="faculty@iub.edu.pk" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-user-password">Temporary Password *</label>
+                <input class="form-control" id="new-user-password" type="text" placeholder="Minimum 6 characters" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-user-role">Role *</label>
+                <select class="form-select" id="new-user-role">
+                  <option value="supervisor">Supervisor</option>
+                  <option value="evaluator">Evaluator</option>
+                  <option value="student">Student</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-user-roll">Roll Number (for students)</label>
+                <input class="form-control" id="new-user-roll" type="text" placeholder="Optional" />
+              </div>
+            </div>
+            <button type="submit" id="create-user-submit-btn" class="btn btn-primary">Create Account</button>
+          </form>
+        </div>
+
+        <div class="filter-toolbar">
+          <input id="user-search-input" class="form-control" type="text" placeholder="Search users by name or roll number..." />
+          <select id="user-role-filter" class="form-select">
+            <option value="all">All Roles</option>
+            <option value="student">Student</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="evaluator">Evaluator</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Roll Number</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="4" class="empty-state">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-alltheses" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">All Theses</h1>
+            <p class="page-subtitle">Complete directory of department thesis submissions</p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <input id="thesis-search-input" class="form-control" type="text" placeholder="Search by title, student, or supervisor..." />
+          <select id="thesis-status-filter" class="form-select">
+            <option value="all">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="review">Changes Requested</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Student</th>
+                  <th>Supervisor</th>
+                  <th>Program</th>
+                  <th>Year</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-theses-tbody">
+                <tr><td colspan="7" class="empty-state">Loading theses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-reports" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Departmental Reports</h1>
+            <p class="page-subtitle">System-wide analytics and supervisor performance - IUB CS</p>
+          </div>
+          <button type="button" id="print-report-btn" class="btn btn-primary">Print Report</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Theses</div><div id="rep-total" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Published</div><div id="rep-pub" class="stat-value stat-value-success">0</div></div>
+          <div class="stat-card"><div class="stat-label">Approved</div><div id="rep-apr" class="stat-value stat-value-success">0</div></div>
+          <div class="stat-card"><div class="stat-label">Rejected</div><div id="rep-rej" class="stat-value stat-value-danger">0</div></div>
+          <div class="stat-card"><div class="stat-label">Under Review</div><div id="rep-sub" class="stat-value stat-value-primary">0</div></div>
+          <div class="stat-card"><div class="stat-label">Drafts</div><div id="rep-dft" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Students</div><div id="rep-stu" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Supervisors</div><div id="rep-sup" class="stat-value">0</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Thesis Status Distribution</div>
+            <div class="chart-wrap"><canvas id="rep-status-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Submissions by Year</div>
+            <div class="chart-wrap"><canvas id="rep-year-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Users by Role</div>
+            <div class="chart-wrap"><canvas id="rep-role-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Submissions by Program</div>
+            <div class="chart-wrap"><canvas id="rep-prog-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Supervisor Performance Summary</h2>
+        </div>
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Supervisor</th>
+                  <th>Assigned</th>
+                  <th>Approved</th>
+                  <th>Rejected</th>
+                  <th>Pending</th>
+                  <th>Approval Rate</th>
+                </tr>
+              </thead>
+              <tbody id="rep-sup-tbody">
+                <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Complete Thesis Status Report</h2>
+        </div>
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Student</th>
+                  <th>Supervisor</th>
+                  <th>Program</th>
+                  <th>Year</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rep-thesis-tbody">
+                <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Recent Activity Log</h2>
+        </div>
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Updated</th>
+                  <th>Activity</th>
+                  <th>Student</th>
+                  <th>Thesis</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rep-activity-tbody">
+                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="pdf-modal-title" class="modal-title">PDF Viewer</div>
+        </div>
+        <button type="button" id="pdf-modal-close" class="modal-close" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body-flush">
+        <iframe id="pdf-frame" class="pdf-frame" title="Thesis PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThesisVault - Plagiarism Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="brand-title">ThesisVault</span>
+    </div>
+    <span style="font-size: 0.78rem; color: #cbd5e1;">Originality Check</span>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ThesisVault</div>
+          <div class="brand-subtitle">IUB CS Department</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Navigation</div>
+      <nav class="nav-list">
+        <a id="back-dashboard-link" class="nav-item" href="dashboard_student.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          My Dashboard
+        </a>
+        <span class="nav-item active">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          Plagiarism Check
+        </span>
+        <a class="nav-item" href="dashboard_public.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Public Repository
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <div id="user-avatar" class="user-avatar">ST</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">Loading...</div>
+            <div id="user-role" class="user-role-text">Student - IUB CS</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Originality &amp; Plagiarism Check</h1>
+          <p class="page-subtitle">Pre-submission stylometric screening and phrase originality check</p>
+        </div>
+        <button type="button" id="toggle-api-settings-btn" class="btn btn-secondary btn-sm">API Configuration</button>
+      </div>
+
+      <div id="api-settings-card" class="card hidden" style="margin-bottom: 1.25rem;">
+        <div class="card-header">
+          <h2 class="card-title">Optional Claude API Endpoint</h2>
+          <span class="badge badge-draft">Stored in session only</span>
+        </div>
+        <p class="form-hint" style="margin-bottom: 0.9rem;">
+          Leave blank to use the built-in deterministic stylometric analyzer. To route through an Anthropic-compatible proxy, provide the endpoint URL and key below.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="api-endpoint-input">Endpoint URL</label>
+            <input id="api-endpoint-input" class="form-control" type="url" placeholder="https://your-proxy.example.com/v1/messages" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="api-key-input">API Key</label>
+            <input id="api-key-input" class="form-control" type="password" placeholder="Optional API key" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" id="save-api-settings-btn" class="btn btn-primary btn-sm">Save Settings</button>
+          <button type="button" id="clear-api-settings-btn" class="btn btn-secondary btn-sm">Clear</button>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="check">Check Text</button>
+        <button type="button" class="tab-btn" data-tab="mytheses">Check My Thesis</button>
+        <button type="button" class="tab-btn" data-tab="history">Check History</button>
+        <button type="button" class="tab-btn" data-tab="guide">Scoring Guide</button>
+      </div>
+
+      <section id="tab-check" class="panel active">
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h2 class="card-title">Paste Thesis Text (minimum 100 characters)</h2>
+            <span id="text-stats-label" class="form-hint">0 characters &middot; 0 words &middot; 0 sentences</span>
+          </div>
+
+          <div class="form-group">
+            <textarea id="plag-textarea" class="form-textarea" rows="8" placeholder="Paste your thesis abstract, introduction, or chapter excerpt here to evaluate originality, lexical diversity, repeated phrasing, and academic boilerplate..."></textarea>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <button type="button" id="analyze-btn" class="btn btn-primary">Analyze Text</button>
+            <button type="button" id="load-sample-btn" class="btn btn-secondary">Load Sample Text</button>
+            <button type="button" id="clear-text-btn" class="btn btn-secondary">Clear</button>
+          </div>
+        </div>
+
+        <div id="plag-results-card" class="card hidden">
+          <div class="card-header">
+            <h2 class="card-title">Analysis Report</h2>
+            <span id="analysis-mode-badge" class="badge badge-submitted">Stylometric Engine</span>
+          </div>
+
+          <div class="score-summary">
+            <div id="score-ring" class="score-ring">
+              <div id="score-ring-value" class="score-ring-value">0%</div>
+              <div class="score-ring-label">Similarity</div>
+            </div>
+
+            <div style="flex: 1; min-width: 220px;">
+              <div id="verdict-heading" style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem;">-</div>
+              <p id="verdict-summary" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.85rem;"></p>
+
+              <div style="margin-bottom: 0.6rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+                  <span>Originality Score</span>
+                  <span id="orig-score-text">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="orig-progress-bar" class="progress-fill" style="width: 0%; background-color: #067647;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary);">
+                  <span>Unique Vocabulary Ratio</span>
+                  <span id="unique-score-text">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="unique-progress-bar" class="progress-fill" style="width: 0%; background-color: #1d4ed8;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Words Analyzed</div>
+              <div id="metric-words" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Sentences</div>
+              <div id="metric-sentences" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg Sentence Length</div>
+              <div id="metric-avg-len" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Risk Level</div>
+              <div id="metric-risk" class="stat-value">-</div>
+            </div>
+          </div>
+
+          <div id="analysis-details"></div>
+        </div>
+      </section>
+
+      <section id="tab-mytheses" class="panel">
+        <div class="table-card">
+          <div class="card-header" style="padding: 1rem 1.25rem; margin-bottom: 0; border-bottom: 1px solid var(--border-color);">
+            <h2 class="card-title">Load From Your Uploaded Theses</h2>
+          </div>
+          <div id="my-theses-select-list">
+            <div class="empty-state">Loading your theses...</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="panel">
+        <div class="table-card">
+          <div class="card-header" style="padding: 1rem 1.25rem; margin-bottom: 0; border-bottom: 1px solid var(--border-color);">
+            <h2 class="card-title">Recent Checks</h2>
+            <button type="button" id="clear-history-btn" class="btn btn-secondary btn-sm">Clear History</button>
+          </div>
+          <div id="history-list">
+            <div class="empty-state">No checks recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-guide" class="panel">
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h2 class="card-title">How Pre-Submission Screening Works</h2>
+          </div>
+          <div class="stats-grid" style="margin-bottom: 1rem;">
+            <div class="analysis-block" style="margin-bottom: 0;">
+              <h4>1. Text Input</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Paste an abstract or chapter section, or load text directly from one of your saved theses.</p>
+            </div>
+            <div class="analysis-block" style="margin-bottom: 0;">
+              <h4>2. Lexical Analysis</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Evaluates vocabulary diversity, repeated multi-word n-grams, and generic academic boilerplate.</p>
+            </div>
+            <div class="analysis-block" style="margin-bottom: 0;">
+              <h4>3. Risk Scoring</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Generates a similarity percentage, originality score, flagged phrases, and actionable rewrite tips.</p>
+            </div>
+            <div class="analysis-block" style="margin-bottom: 0;">
+              <h4>4. Revision</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Refine flagged phrasing before submitting to your supervisor or running official Turnitin verification.</p>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-bottom: 0;">
+            Note: This tool performs client-side stylometric originality screening (and optional AI review when configured). For final departmental clearance, official plagiarism verification through Turnitin is still required per IUB policy.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Score Bands</h2>
+          </div>
+          <div style="display: grid; gap: 0.65rem;">
+            <div class="alert alert-success" style="margin-bottom: 0;">
+              <span><strong>0&ndash;20% Similarity:</strong> High originality. Suitable for submission.</span>
+            </div>
+            <div class="alert alert-info" style="margin-bottom: 0;">
+              <span><strong>21&ndash;40% Similarity:</strong> Generally original with minor common academic phrasing.</span>
+            </div>
+            <div class="alert alert-warning" style="margin-bottom: 0;">
+              <span><strong>41&ndash;60% Similarity:</strong> Moderate overlap or repetition. Paraphrase flagged sections.</span>
+            </div>
+            <div class="alert alert-error" style="margin-bottom: 0;">
+              <span><strong>61%+ Similarity:</strong> High risk. Substantial rewriting recommended before submission.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/plagiarism.js"></script>
+</body>
+</html>

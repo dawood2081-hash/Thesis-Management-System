@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThesisVault - Student Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="brand-title">ThesisVault</span>
+    </div>
+    <span style="font-size: 0.78rem; color: #cbd5e1;">Student Portal</span>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ThesisVault</div>
+          <div class="brand-subtitle">IUB CS Department</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Workspace</div>
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-panel="dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-panel="mytheses">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+          </svg>
+          My Theses
+        </button>
+        <button type="button" class="nav-item" data-panel="upload">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Upload Thesis
+        </button>
+        <button type="button" class="nav-item" data-panel="versions">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          Version History
+        </button>
+        <button type="button" class="nav-item" data-panel="supervisor-req">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          Request Supervisor
+        </button>
+      </nav>
+
+      <div class="nav-group-label">Tools &amp; Repository</div>
+      <nav class="nav-list">
+        <a class="nav-item" href="plagiarism_check.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          Plagiarism Check
+        </a>
+        <a class="nav-item" href="dashboard_public.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Public Repository
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-summary">
+          <div id="user-avatar" class="user-avatar">ST</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">Loading...</div>
+            <div id="user-role" class="user-role-text">Student - IUB CS</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="logout-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="panel-dashboard" class="panel active">
+        <div class="page-header">
+          <div>
+            <h1 id="welcome-heading" class="page-title">Student Dashboard</h1>
+            <p class="page-subtitle">The Islamia University of Bahawalpur &middot; Department of Computer Science</p>
+          </div>
+          <button type="button" id="dash-upload-btn" class="btn btn-primary">Upload Thesis</button>
+        </div>
+
+        <div id="student-notify" class="alert hidden"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Theses</div>
+            <div id="stat-total" class="stat-value">0</div>
+            <div class="stat-hint">All submissions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Under Review</div>
+            <div id="stat-review" class="stat-value stat-value-warning">0</div>
+            <div class="stat-hint">Submitted or revision</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Approved</div>
+            <div id="stat-approved" class="stat-value stat-value-success">0</div>
+            <div class="stat-hint">Approved or published</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Drafts</div>
+            <div id="stat-draft" class="stat-value">0</div>
+            <div class="stat-hint">Saved locally as draft</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Thesis Status Overview</div>
+            <div class="chart-wrap"><canvas id="student-status-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Submissions by Year</div>
+            <div class="chart-wrap"><canvas id="student-year-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Recent Submissions</h2>
+          <button type="button" id="view-all-theses-btn" class="btn btn-secondary btn-sm">View All</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thesis</th>
+                  <th>Keywords</th>
+                  <th>Year</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-theses-tbody">
+                <tr><td colspan="5" class="empty-state">Loading submissions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-mytheses" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Theses</h1>
+            <p class="page-subtitle">Manage drafts, view supervisor feedback, and submit revisions</p>
+          </div>
+          <button type="button" id="mytheses-new-btn" class="btn btn-primary">New Submission</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thesis</th>
+                  <th>Keywords</th>
+                  <th>Year</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="all-theses-tbody">
+                <tr><td colspan="5" class="empty-state">Loading submissions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-upload" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 id="upload-panel-title" class="page-title">Upload Thesis</h1>
+            <p id="upload-panel-subtitle" class="page-subtitle">Provide thesis metadata and attach a PDF document (max 20 MB)</p>
+          </div>
+          <button type="button" id="upload-back-btn" class="btn btn-secondary">Back to Dashboard</button>
+        </div>
+
+        <div id="revise-banner" class="alert alert-info hidden">
+          <div>
+            <strong>Revision Mode:</strong> You are updating an existing thesis. Uploading a new PDF will create the next version automatically.
+          </div>
+          <button type="button" id="cancel-revise-btn" class="btn btn-secondary btn-sm">Switch to New Thesis</button>
+        </div>
+
+        <div class="card">
+          <div id="upload-error" class="alert alert-error hidden"></div>
+          <div id="upload-success" class="alert alert-success hidden"></div>
+
+          <form id="thesis-upload-form">
+            <div class="form-grid">
+              <div class="form-group form-col-full">
+                <label class="form-label" for="thesis-title">Thesis Title *</label>
+                <input class="form-control" id="thesis-title" type="text" placeholder="Enter the full title of your thesis" required />
+              </div>
+
+              <div class="form-group form-col-full">
+                <label class="form-label" for="thesis-abstract">Abstract *</label>
+                <textarea class="form-textarea" id="thesis-abstract" rows="5" placeholder="Provide a concise summary of your research objectives, methodology, and results" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="thesis-program">Program *</label>
+                <select class="form-select" id="thesis-program">
+                  <option value="BS Computer Science">BS Computer Science</option>
+                  <option value="MS Computer Science">MS Computer Science</option>
+                  <option value="PhD Computer Science">PhD Computer Science</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="thesis-year">Year *</label>
+                <input class="form-control" id="thesis-year" type="number" value="2026" min="2020" max="2035" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="thesis-supervisor">Supervisor</label>
+                <select class="form-select" id="thesis-supervisor">
+                  <option value="">-- Select Supervisor --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="thesis-keywords">Keywords</label>
+                <input class="form-control" id="thesis-keywords" type="text" placeholder="e.g. repository, machine learning, web application" />
+              </div>
+
+              <div class="form-group form-col-full">
+                <label class="form-label" for="thesis-version-note">Version Note (optional)</label>
+                <input class="form-control" id="thesis-version-note" type="text" placeholder="e.g. Initial upload or Revised methodology chapter" />
+              </div>
+
+              <div class="form-group form-col-full">
+                <label class="form-label" for="thesis-pdf-input">Thesis Document (PDF, max 20 MB)</label>
+                <div id="file-dropzone" class="file-dropzone" tabindex="0" role="button">
+                  <svg class="icon" style="width: 24px; height: 24px; color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <polyline points="9 15 12 12 15 15" />
+                  </svg>
+                  <div id="file-selected-label" class="file-dropzone-label">Click to choose a PDF file</div>
+                  <div class="file-dropzone-meta">Only .pdf files up to 20 MB are accepted</div>
+                </div>
+                <input id="thesis-pdf-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="save-draft-btn" class="btn btn-secondary">Save as Draft</button>
+              <button type="button" id="submit-review-btn" class="btn btn-success">Submit for Review</button>
+              <button type="button" id="cancel-upload-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="panel-versions" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Version History</h1>
+            <p class="page-subtitle">All uploaded PDF revisions across your thesis submissions</p>
+          </div>
+          <button type="button" id="versions-upload-btn" class="btn btn-primary">Upload New Version</button>
+        </div>
+
+        <div class="table-card">
+          <div id="version-list-container">
+            <div class="empty-state">Loading version history...</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-supervisor-req" class="panel">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Request Supervisor</h1>
+            <p class="page-subtitle">Send a supervision request to a faculty member</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header" style="margin-bottom: 0.6rem;">
+            <h2 class="card-title">Current Assignment</h2>
+          </div>
+          <div id="current-supervisor-status" style="font-size: 0.9rem; color: var(--text-secondary);">
+            Checking supervisor assignment...
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h2 class="card-title">Send Supervision Request</h2>
+          </div>
+
+          <div id="sup-req-alert" class="alert hidden"></div>
+
+          <form id="sup-request-form">
+            <div class="form-group">
+              <label class="form-label" for="req-supervisor-select">Supervisor *</label>
+              <select class="form-select" id="req-supervisor-select" required>
+                <option value="">-- Choose a supervisor --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="req-thesis-title">Proposed Thesis Title</label>
+              <input class="form-control" id="req-thesis-title" type="text" placeholder="Enter your proposed thesis title" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="req-message">Message *</label>
+              <textarea class="form-textarea" id="req-message" rows="4" placeholder="Introduce your research topic and explain why you are requesting supervision..." required></textarea>
+            </div>
+
+            <button type="submit" id="send-req-btn" class="btn btn-primary">Send Request</button>
+          </form>
+        </div>
+
+        <div class="table-card">
+          <div class="card-header" style="padding: 1rem 1.25rem; margin-bottom: 0; border-bottom: 1px solid var(--border-color);">
+            <h2 class="card-title">Sent Requests</h2>
+          </div>
+          <div id="sent-requests-list">
+            <div class="empty-state">No requests sent yet.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="pdf-modal-title" class="modal-title">PDF Viewer</div>
+        </div>
+        <button type="button" id="pdf-modal-close" class="modal-close" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body-flush">
+        <iframe id="pdf-frame" class="pdf-frame" title="Thesis PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThesisVault - Public Repository</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/public.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="public-header">
+    <div class="public-header-inner">
+      <div class="public-brand">
+        <svg class="icon" style="width: 22px; height: 22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span style="font-size: 1.05rem; font-weight: 700;">ThesisVault</span>
+        <span class="public-brand-tag">Public Repository</span>
+      </div>
+
+      <div class="public-header-actions">
+        <a id="my-dashboard-link" href="dashboard_student.html" class="btn btn-header-outline btn-sm hidden">My Dashboard</a>
+        <a id="signin-link" href="login.html" class="btn btn-header-outline btn-sm">Sign In</a>
+        <a id="submit-link" href="login.html" class="btn btn-primary btn-sm">Submit Thesis</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="public-banner">
+    <div class="public-banner-inner">
+      <h1 class="public-title">IUB Computer Science Thesis Repository</h1>
+      <p class="public-subtitle">
+        Explore, search, and download published undergraduate and graduate theses from the
+        Department of Computer Science, The Islamia University of Bahawalpur.
+      </p>
+
+      <div class="public-search-row">
+        <div class="search-input-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="repo-search" class="form-control" type="text" placeholder="Search by title, keyword, author, roll number, or year..." />
+        </div>
+        <select id="repo-program-filter" class="form-select" aria-label="Filter by program">
+          <option value="all">All Programs</option>
+          <option value="BS Computer Science">BS Computer Science</option>
+          <option value="MS Computer Science">MS Computer Science</option>
+          <option value="PhD Computer Science">PhD Computer Science</option>
+        </select>
+      </div>
+
+      <div id="year-filter-row" class="year-filter-row">
+        <button type="button" class="year-pill active" data-year="all">All Years</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="public-main">
+    <div class="repo-meta-bar">
+      <div id="results-summary">Loading published theses...</div>
+      <div><strong id="published-count">0</strong> published theses &middot; IUB CS Department</div>
+    </div>
+
+    <div id="thesis-list" class="thesis-list">
+      <div class="card empty-state">Loading repository records...</div>
+    </div>
+  </main>
+
+  <div id="text-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="text-modal-title">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <div>
+          <div id="text-modal-title" class="modal-title">Thesis Abstract</div>
+          <div id="text-modal-subtitle" class="modal-subtitle"></div>
+        </div>
+        <button type="button" id="text-modal-close" class="modal-close" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="text-modal-body" style="font-size: 0.92rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-wrap;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/publicRepo.js"></script>
+</body>
+</html>

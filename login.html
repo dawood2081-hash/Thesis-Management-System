@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThesisVault - Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+  <div class="auth-page">
+    <section class="auth-brand-panel">
+      <div>
+        <div class="auth-logo">
+          <div class="auth-logo-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="auth-logo-name">ThesisVault</div>
+            <div class="auth-logo-dept">Department of Computer Science, IUB</div>
+          </div>
+        </div>
+
+        <h1 class="auth-heading">Academic Thesis Submission and Review Portal</h1>
+        <p class="auth-lead">
+          A centralized platform for Final Year Project thesis submission, supervisor review,
+          formal evaluation, and departmental repository publishing.
+        </p>
+
+        <ul class="auth-highlights">
+          <li><span class="auth-bullet"></span>Upload thesis drafts and track document revisions</li>
+          <li><span class="auth-bullet"></span>Structured supervisor review and revision feedback</li>
+          <li><span class="auth-bullet"></span>Evaluator rubric grading and administrative publishing</li>
+          <li><span class="auth-bullet"></span>Searchable public repository for published theses</li>
+        </ul>
+
+        <a class="auth-public-link" href="dashboard_public.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Browse Public Repository
+        </a>
+      </div>
+
+      <div class="auth-brand-footer">
+        The Islamia University of Bahawalpur &middot; BS Computer Science (2022&ndash;2026)
+      </div>
+    </section>
+
+    <main class="auth-form-panel">
+      <div class="auth-card">
+        <h2 class="auth-card-title">Portal Access</h2>
+        <p class="auth-card-subtitle">Sign in to your account or register a new profile</p>
+
+        <div id="session-notice" class="alert alert-warning hidden">
+          <div>
+            <div id="session-notice-text"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <button type="button" id="go-own-dashboard-btn" class="btn btn-secondary btn-sm">Return to My
+                Dashboard</button>
+              <button type="button" id="signout-notice-btn" class="btn btn-danger btn-sm">Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+        </div>
+
+        <div id="auth-error" class="alert alert-error hidden"></div>
+        <div id="auth-success" class="alert alert-success hidden"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input class="form-control" id="login-email" type="email" placeholder="student@iub.edu.pk"
+              autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-control" id="login-password" type="password" placeholder="Enter your password"
+              autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <form id="register-form" class="hidden">
+          <div class="form-group" style="margin-bottom: 0.65rem;">
+            <span class="form-label">Account Role</span>
+            <div class="role-selector" id="role-selector">
+              <button type="button" class="role-option active" data-role="student">Student</button>
+              <button type="button" class="role-option" data-role="supervisor">Supervisor</button>
+              <button type="button" class="role-option" data-role="admin">Admin</button>
+              <button type="button" class="role-option" data-role="evaluator">Evaluator</button>
+            </div>
+          </div>
+
+          <div class="auth-two-col">
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name</label>
+              <input class="form-control" id="reg-name" type="text" placeholder="M. DAWOOD" autocomplete="name"
+                required />
+            </div>
+            <div class="form-group" id="roll-group">
+              <label class="form-label" for="reg-roll">Roll Number</label>
+              <input class="form-control" id="reg-roll" type="text" placeholder="F22BDOCS1M01240" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input class="form-control" id="reg-email" type="email" placeholder="you@iub.edu.pk" autocomplete="email"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input class="form-control" id="reg-password" type="password" placeholder="Minimum 6 characters"
+              autocomplete="new-password" required />
+          </div>
+
+          <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <p class="auth-note">
+          IUB Department of Computer Science &middot; ThesisVault v1.0
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+
+</html>
