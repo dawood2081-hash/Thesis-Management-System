@@ -66,9 +66,17 @@
     if (activatePanel) activatePanel('upload');
   }
 
-  function populateSupervisorDropdown(selectElement, placeholderText) {
+  function populateSupervisorDropdown(selectElement, placeholderText, loadError) {
     if (!selectElement) return;
     selectElement.innerHTML = '<option value="">' + window.TVUtils.escapeHtml(placeholderText) + '</option>';
+
+    if (loadError) {
+      const opt = document.createElement('option');
+      opt.disabled = true;
+      opt.textContent = 'Unable to load supervisors - check database permissions';
+      selectElement.appendChild(opt);
+      return;
+    }
 
     if (!supervisorList.length) {
       const opt = document.createElement('option');
@@ -107,15 +115,19 @@
   }
 
   async function loadSupervisors() {
-    const { data } = await window.sb
+    const { data, error } = await window.sb
       .from('profiles')
       .select('id, name, role')
       .in('role', ['supervisor', 'evaluator'])
       .order('name');
 
-    supervisorList = data || [];
-    populateSupervisorDropdown(document.getElementById('thesis-supervisor'), '-- Select Supervisor --');
-    populateSupervisorDropdown(document.getElementById('req-supervisor-select'), '-- Choose a supervisor --');
+    if (error) {
+      console.error('Failed to load supervisors:', error.message);
+    }
+
+    supervisorList = error ? [] : (data || []);
+    populateSupervisorDropdown(document.getElementById('thesis-supervisor'), '-- Select Supervisor --', error);
+    populateSupervisorDropdown(document.getElementById('req-supervisor-select'), '-- Choose a supervisor --', error);
   }
 
   function renderFeedbackNote(thesis) {

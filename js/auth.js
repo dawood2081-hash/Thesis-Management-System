@@ -13,7 +13,7 @@
   }
 
   async function resolveUserContext(user) {
-    const { data: profile } = await window.sb
+    let { data: profile } = await window.sb
       .from('profiles')
       .select('*')
       .eq('id', user.id)
@@ -21,6 +21,20 @@
 
     const role = profile?.role || user.user_metadata?.role || 'student';
     const name = profile?.name || user.user_metadata?.name || 'User';
+
+    if (!profile) {
+      const { data: upserted } = await window.sb
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          name: name,
+          role: role,
+          roll_number: user.user_metadata?.roll_number || ''
+        })
+        .select('*')
+        .single();
+      if (upserted) profile = upserted;
+    }
 
     return { profile: profile || null, role: role, name: name };
   }

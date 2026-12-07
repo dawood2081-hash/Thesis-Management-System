@@ -66,6 +66,11 @@ alter table public.thesis_versions enable row level security;
 alter table public.reviews enable row level security;
 alter table public.supervisor_requests enable row level security;
 
+-- Grant schema and table privileges alongside RLS
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.theses to anon;
+grant select, insert, update, delete on public.profiles, public.theses, public.thesis_versions, public.reviews, public.supervisor_requests to authenticated;
+
 -- Drop older policies if re-running script
 drop policy if exists "profiles_select_all" on public.profiles;
 drop policy if exists "profiles_insert_own" on public.profiles;
@@ -237,3 +242,17 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- Backfill profiles for any auth.users created before this trigger existed
+insert into public.profiles (id, name, role, roll_number)
+select
+  u.id,
+  coalesce(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1), 'User'),
+  case
+    when u.raw_user_meta_data->>'role' in ('student', 'supervisor', 'admin', 'evaluator')
+      then u.raw_user_meta_data->>'role'
+    else 'student'
+  end,
+  coalesce(u.raw_user_meta_data->>'roll_number', '')
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
