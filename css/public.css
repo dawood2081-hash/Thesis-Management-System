@@ -1,9 +1,9 @@
 /* Public thesis repository layout */
 
 .public-header {
-  background-color: var(--navy-900);
+  background-color: var(--navy-950);
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 2px solid var(--gold-accent);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -51,9 +51,9 @@
 }
 
 .public-banner {
-  background-color: #eef2f7;
-  border-bottom: 1px solid var(--border-color);
-  padding: 2.5rem 1.5rem 2rem;
+  background: linear-gradient(135deg, #102546 0%, #1a3b6e 100%);
+  border-bottom: 1px solid #0d1d38;
+  padding: 2.75rem 1.5rem 2.25rem;
 }
 
 .public-banner-inner {
@@ -65,14 +65,14 @@
 .public-title {
   font-size: clamp(1.65rem, 3vw, 2.25rem);
   font-weight: 700;
-  color: var(--text-primary);
+  color: #ffffff;
   letter-spacing: -0.02em;
   margin-bottom: 0.55rem;
 }
 
 .public-subtitle {
   font-size: 0.95rem;
-  color: var(--text-secondary);
+  color: #cbd5e1;
   max-width: 640px;
   margin: 0 auto 1.5rem;
 }
@@ -116,25 +116,26 @@
 }
 
 .year-pill {
-  padding: 0.32rem 0.85rem;
+  padding: 0.34rem 0.9rem;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
-  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .year-pill:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 .year-pill.active {
-  background-color: var(--navy-900);
-  border-color: var(--navy-900);
-  color: #ffffff;
+  background-color: var(--gold-accent);
+  border-color: var(--gold-accent);
+  color: var(--navy-950);
+  font-weight: 600;
 }
 
 .public-main {
@@ -162,9 +163,10 @@
 .thesis-item-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 1.2rem 1.35rem;
+  padding: 1.25rem 1.4rem;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -192,18 +194,19 @@
 }
 
 .tag-chip {
-  padding: 0.18rem 0.55rem;
+  padding: 0.2rem 0.6rem;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  background-color: var(--primary-soft);
+  border: 1px solid #c7d7fe;
+  color: var(--primary);
   font-size: 0.75rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .tag-chip:hover {
+  background-color: #dbe7fe;
   border-color: var(--primary);
-  color: var(--primary);
 }
 
 .thesis-item-actions {
