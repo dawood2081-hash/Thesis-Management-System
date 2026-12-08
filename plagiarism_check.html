@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <header class="mobile-topbar">
@@ -73,7 +74,7 @@
           <div id="user-avatar" class="user-avatar">ST</div>
           <div class="user-meta">
             <div id="user-name" class="user-name">Loading...</div>
-            <div id="user-role" class="user-role-text">Student - IUB CS</div>
+            <div id="user-role" class="user-role-text">User - IUB CS</div>
           </div>
         </div>
         <button type="button" id="logout-btn" class="logout-btn">
@@ -91,7 +92,7 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Originality &amp; Plagiarism Check</h1>
-          <p class="page-subtitle">Pre-submission stylometric screening and phrase originality check</p>
+          <p class="page-subtitle">Extract text from PDF documents, cross-check against department theses, and inspect highlighted matches</p>
         </div>
         <button type="button" id="toggle-api-settings-btn" class="btn btn-secondary btn-sm">API Configuration</button>
       </div>
@@ -102,7 +103,7 @@
           <span class="badge badge-draft">Stored in session only</span>
         </div>
         <p class="form-hint" style="margin-bottom: 0.9rem;">
-          Leave blank to use the built-in deterministic stylometric analyzer. To route through an Anthropic-compatible proxy, provide the endpoint URL and key below.
+          Leave blank to use the built-in PDF text extractor, repository cross-check, and stylometric analyzer. To route through an Anthropic-compatible proxy, provide the endpoint URL and key below.
         </p>
         <div class="form-grid">
           <div class="form-group">
@@ -121,8 +122,8 @@
       </div>
 
       <div class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="check">Check Text</button>
-        <button type="button" class="tab-btn" data-tab="mytheses">Check My Thesis</button>
+        <button type="button" class="tab-btn active" data-tab="check">Check Text / PDF</button>
+        <button type="button" id="tab-theses-btn" class="tab-btn" data-tab="mytheses">Check My Thesis</button>
         <button type="button" class="tab-btn" data-tab="history">Check History</button>
         <button type="button" class="tab-btn" data-tab="guide">Scoring Guide</button>
       </div>
@@ -130,16 +131,35 @@
       <section id="tab-check" class="panel active">
         <div class="card" style="margin-bottom: 1.25rem;">
           <div class="card-header">
-            <h2 class="card-title">Paste Thesis Text (minimum 100 characters)</h2>
+            <h2 class="card-title">Document Input (PDF, TXT, or pasted text)</h2>
             <span id="text-stats-label" class="form-hint">0 characters &middot; 0 words &middot; 0 sentences</span>
           </div>
 
+          <div class="pdf-upload-bar">
+            <div class="pdf-upload-bar-info">
+              <svg class="icon" style="width: 22px; height: 22px; color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-primary);">Upload a Thesis PDF or Text File</div>
+                <div id="pdf-extract-status" class="form-hint">Extracts text directly from PDF pages in your browser (supports up to 60 pages).</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button type="button" id="choose-pdf-btn" class="btn btn-secondary btn-sm">Choose PDF / TXT</button>
+              <input id="plag-pdf-input" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="hidden" />
+            </div>
+          </div>
+
           <div class="form-group">
-            <textarea id="plag-textarea" class="form-textarea" rows="8" placeholder="Paste your thesis abstract, introduction, or chapter excerpt here to evaluate originality, lexical diversity, repeated phrasing, and academic boilerplate..."></textarea>
+            <textarea id="plag-textarea" class="form-textarea" rows="8" placeholder="Upload a PDF above or paste thesis text here (minimum 20 characters)..."></textarea>
           </div>
 
           <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
-            <button type="button" id="analyze-btn" class="btn btn-primary">Analyze Text</button>
+            <button type="button" id="analyze-btn" class="btn btn-primary">Analyze Document</button>
             <button type="button" id="load-sample-btn" class="btn btn-secondary">Load Sample Text</button>
             <button type="button" id="clear-text-btn" class="btn btn-secondary">Clear</button>
           </div>
@@ -147,8 +167,14 @@
 
         <div id="plag-results-card" class="card hidden">
           <div class="card-header">
-            <h2 class="card-title">Analysis Report</h2>
-            <span id="analysis-mode-badge" class="badge badge-submitted">Stylometric Engine</span>
+            <div>
+              <h2 class="card-title">Analysis Report</h2>
+              <div id="analysis-source-subtitle" class="form-hint"></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span id="analysis-mode-badge" class="badge badge-submitted">Repository &amp; Stylometric Engine</span>
+              <button type="button" id="print-plag-report-btn" class="btn btn-secondary btn-sm">Print Report</button>
+            </div>
           </div>
 
           <div class="score-summary">
@@ -167,7 +193,7 @@
                   <span id="orig-score-text">0%</span>
                 </div>
                 <div class="progress-track">
-                  <div id="orig-progress-bar" class="progress-fill" style="width: 0%; background-color: #067647;"></div>
+                  <div id="orig-progress-bar" class="progress-fill" style="width: 0%; background-color: #0f766e;"></div>
                 </div>
               </div>
 
@@ -209,10 +235,10 @@
       <section id="tab-mytheses" class="panel">
         <div class="table-card">
           <div class="card-header" style="padding: 1rem 1.25rem; margin-bottom: 0; border-bottom: 1px solid var(--border-color);">
-            <h2 class="card-title">Load From Your Uploaded Theses</h2>
+            <h2 id="theses-tab-heading" class="card-title">Scan Uploaded Thesis PDFs</h2>
           </div>
           <div id="my-theses-select-list">
-            <div class="empty-state">Loading your theses...</div>
+            <div class="empty-state">Loading theses...</div>
           </div>
         </div>
       </section>
@@ -232,28 +258,28 @@
       <section id="tab-guide" class="panel">
         <div class="card" style="margin-bottom: 1.25rem;">
           <div class="card-header">
-            <h2 class="card-title">How Pre-Submission Screening Works</h2>
+            <h2 class="card-title">How Screening Works</h2>
           </div>
           <div class="stats-grid" style="margin-bottom: 1rem;">
             <div class="analysis-block" style="margin-bottom: 0;">
-              <h4>1. Text Input</h4>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Paste an abstract or chapter section, or load text directly from one of your saved theses.</p>
+              <h4>1. PDF Extraction</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Reads text directly from uploaded or stored thesis PDFs using Mozilla PDF.js in the browser.</p>
             </div>
             <div class="analysis-block" style="margin-bottom: 0;">
-              <h4>2. Lexical Analysis</h4>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Evaluates vocabulary diversity, repeated multi-word n-grams, and generic academic boilerplate.</p>
+              <h4>2. Repository Cross-Check</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Compares 4-word and 5-word sequences against other department theses stored in ThesisVault.</p>
             </div>
             <div class="analysis-block" style="margin-bottom: 0;">
-              <h4>3. Risk Scoring</h4>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Generates a similarity percentage, originality score, flagged phrases, and actionable rewrite tips.</p>
+              <h4>3. Stylometric Scan</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Checks internal repetition, lexical diversity, and overused academic boilerplate phrasing.</p>
             </div>
             <div class="analysis-block" style="margin-bottom: 0;">
-              <h4>4. Revision</h4>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Refine flagged phrasing before submitting to your supervisor or running official Turnitin verification.</p>
+              <h4>4. Highlighted Report</h4>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Highlights matched phrases inline and produces a printable originality report for students and supervisors.</p>
             </div>
           </div>
           <div class="alert alert-info" style="margin-bottom: 0;">
-            Note: This tool performs client-side stylometric originality screening (and optional AI review when configured). For final departmental clearance, official plagiarism verification through Turnitin is still required per IUB policy.
+            Note: This tool screens PDFs against department submissions and stylometric rules. For official institutional clearance, Turnitin verification is still required per IUB policy.
           </div>
         </div>
 
@@ -266,10 +292,10 @@
               <span><strong>0&ndash;20% Similarity:</strong> High originality. Suitable for submission.</span>
             </div>
             <div class="alert alert-info" style="margin-bottom: 0;">
-              <span><strong>21&ndash;40% Similarity:</strong> Generally original with minor common academic phrasing.</span>
+              <span><strong>21&ndash;40% Similarity:</strong> Generally original with minor overlap or common phrasing.</span>
             </div>
             <div class="alert alert-warning" style="margin-bottom: 0;">
-              <span><strong>41&ndash;60% Similarity:</strong> Moderate overlap or repetition. Paraphrase flagged sections.</span>
+              <span><strong>41&ndash;60% Similarity:</strong> Moderate overlap or repetition. Paraphrase highlighted sections.</span>
             </div>
             <div class="alert alert-error" style="margin-bottom: 0;">
               <span><strong>61%+ Similarity:</strong> High risk. Substantial rewriting recommended before submission.</span>

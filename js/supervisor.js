@@ -35,6 +35,7 @@
           (thesis.file_path
             ? '<button type="button" class="btn btn-secondary btn-sm" data-action="view-pdf" data-id="' + esc(thesis.id) + '">View PDF</button>'
             : '') +
+          '<a class="btn btn-primary btn-sm" href="plagiarism_check.html?thesisId=' + encodeURIComponent(thesis.id) + '&auto=1">Check Plagiarism</a>' +
         '</div>' +
 
         '<div class="review-comment-panel">' +
