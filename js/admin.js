@@ -50,7 +50,7 @@
       });
     }
 
-    const roleMap = { student: 0, supervisor: 0, admin: 0, evaluator: 0 };
+    const roleMap = { student: 0, supervisor: 0, admin: 0 };
     allUsers.forEach(function (u) {
       if (roleMap[u.role] !== undefined) roleMap[u.role] += 1;
     });
@@ -61,10 +61,10 @@
       charts.admRole = new window.Chart(roleCtx, {
         type: 'doughnut',
         data: {
-          labels: ['Students', 'Supervisors', 'Admins', 'Evaluators'],
+          labels: ['Students', 'Supervisors', 'Admins'],
           datasets: [{
             data: Object.values(roleMap),
-            backgroundColor: ['#2563eb', '#067647', '#6d28d9', '#ea580c'],
+            backgroundColor: ['#2563eb', '#067647', '#6d28d9'],
             borderWidth: 2,
             borderColor: '#ffffff'
           }]
@@ -293,7 +293,7 @@
       });
     }
 
-    const roleMap = { student: 0, supervisor: 0, admin: 0, evaluator: 0 };
+    const roleMap = { student: 0, supervisor: 0, admin: 0 };
     allUsers.forEach(function (u) {
       if (roleMap[u.role] !== undefined) roleMap[u.role] += 1;
     });
@@ -304,10 +304,10 @@
       charts.repRole = new window.Chart(roleCtx, {
         type: 'pie',
         data: {
-          labels: ['Students', 'Supervisors', 'Admins', 'Evaluators'],
+          labels: ['Students', 'Supervisors', 'Admins'],
           datasets: [{
             data: Object.values(roleMap),
-            backgroundColor: ['#2563eb', '#067647', '#6d28d9', '#ea580c'],
+            backgroundColor: ['#2563eb', '#067647', '#6d28d9'],
             borderWidth: 2,
             borderColor: '#ffffff'
           }]

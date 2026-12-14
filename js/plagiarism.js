@@ -904,7 +904,7 @@
 
   async function initPlagiarismPage() {
     window.TVUtils.initSidebarDrawer();
-    const auth = await window.TVAuth.requireAuth(['student', 'supervisor', 'admin', 'evaluator']);
+    const auth = await window.TVAuth.requireAuth(['student', 'supervisor', 'admin']);
     if (!auth) return;
 
     currentUser = auth.user;

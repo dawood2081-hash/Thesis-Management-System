@@ -6,7 +6,7 @@ create table if not exists public.profiles (
   id uuid references auth.users(id) on delete cascade primary key,
   name text not null,
   roll_number text,
-  role text not null check (role in ('student', 'supervisor', 'admin', 'evaluator')),
+  role text not null check (role in ('student', 'supervisor', 'admin')),
   created_at timestamp with time zone default now()
 );
 
@@ -118,7 +118,7 @@ create policy "theses_update_staff"
   using (
     exists (
       select 1 from public.profiles
-      where id = auth.uid() and role in ('admin', 'supervisor', 'evaluator')
+      where id = auth.uid() and role in ('admin', 'supervisor')
     )
   );
 
@@ -130,7 +130,7 @@ create policy "theses_select"
     or auth.uid() = supervisor_id
     or exists (
       select 1 from public.profiles
-      where id = auth.uid() and role in ('admin', 'evaluator')
+      where id = auth.uid() and role = 'admin'
     )
   );
 
@@ -165,7 +165,7 @@ create policy "versions_select"
         or supervisor_id = auth.uid()
         or exists (
           select 1 from public.profiles
-          where id = auth.uid() and role in ('admin', 'evaluator')
+          where id = auth.uid() and role = 'admin'
         )
       )
     )
@@ -249,7 +249,7 @@ select
   u.id,
   coalesce(u.raw_user_meta_data->>'name', split_part(u.email, '@', 1), 'User'),
   case
-    when u.raw_user_meta_data->>'role' in ('student', 'supervisor', 'admin', 'evaluator')
+    when u.raw_user_meta_data->>'role' in ('student', 'supervisor', 'admin')
       then u.raw_user_meta_data->>'role'
     else 'student'
   end,

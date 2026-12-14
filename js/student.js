@@ -87,7 +87,6 @@
     }
 
     const supervisors = supervisorList.filter(function (s) { return s.role === 'supervisor'; });
-    const evaluators = supervisorList.filter(function (s) { return s.role === 'evaluator'; });
 
     if (supervisors.length) {
       const grp = document.createElement('optgroup');
@@ -100,25 +99,13 @@
       });
       selectElement.appendChild(grp);
     }
-
-    if (evaluators.length) {
-      const grp = document.createElement('optgroup');
-      grp.label = 'Evaluators';
-      evaluators.forEach(function (ev) {
-        const opt = document.createElement('option');
-        opt.value = ev.id;
-        opt.textContent = ev.name + ' (Evaluator)';
-        grp.appendChild(opt);
-      });
-      selectElement.appendChild(grp);
-    }
   }
 
   async function loadSupervisors() {
     const { data, error } = await window.sb
       .from('profiles')
       .select('id, name, role')
-      .in('role', ['supervisor', 'evaluator'])
+      .eq('role', 'supervisor')
       .order('name');
 
     if (error) {

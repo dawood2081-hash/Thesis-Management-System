@@ -222,7 +222,7 @@
 
 .role-selector {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.35rem;
   margin-bottom: 1rem;
 }
@@ -261,12 +261,6 @@
   background-color: #f3f0ff;
   border-color: #6d28d9;
   color: #6d28d9;
-}
-
-.role-option.active[data-role="evaluator"] {
-  background-color: #fff3e6;
-  border-color: #c2410c;
-  color: #c2410c;
 }
 
 .auth-two-col {
@@ -312,6 +306,6 @@
   }
 
   .role-selector {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }

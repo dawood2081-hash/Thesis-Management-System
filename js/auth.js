@@ -4,8 +4,7 @@
   const ROLE_DASHBOARDS = {
     student: 'dashboard_student.html',
     supervisor: 'dashboard_supervisor.html',
-    admin: 'dashboard_admin.html',
-    evaluator: 'dashboard_evaluator.html'
+    admin: 'dashboard_admin.html'
   };
 
   function getDashboardUrl(role) {
